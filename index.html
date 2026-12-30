@@ -1,216 +1,438 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taller de montajes</title>
-<meta name="claude:search" content="Generador de montajes para un juego de construcción infantil de madera con tablas, tacos, ruedas y tornillos. Propone modelos en 3D que se pueden girar, ver en despiece y montar paso a paso, con la lista de piezas de cada uno. Un catálogo con miniaturas reúne todos los modelos y sus versiones. Tiene una ficha de borde de color sobre fondo azul, filtros por tipo y dificultad y un inventario de la caja.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>CIRCUIT BUILDER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#4763ab,#17213f);--deep:light-dark(#36508f,#223058);--on:#fff;--card:light-dark(#fbfafd,#e9e8ee);--ink:#1d2338;--soft:#5a6078;--line:#d5d5e0;--go:#ffc83d;--c:#d23a2a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: juguetón pero ordenado, como la caja del juego
+   IDEA: la alfombra de juego — piezas reales sobre suelo de madera
+   PICTURE: el circuito elegido dibujado grande con asfalto y marcas blancas
+   COLOUR and TYPE: madera cálida, asfalto gris, marcas blancas, acento amarillo taxi; Barlow Condensed + Barlow
+   LAYOUT: visor grande arriba, filtros, galería en rejilla; pestaña Construir */
+:root{color-scheme:light dark;--bg:light-dark(#e8d6bd,#17120e);--wood:light-dark(#d9bf9c,#2b2119);--ink:light-dark(#2a1d12,#f1e4d1);--soft:light-dark(#6b5440,#b8a48b);--card:light-dark(#f6ecdf,#231b15);--asf:light-dark(#4b4d50,#56595d);--asf2:light-dark(#7d8084,#8c9095);--stripe:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.035));--taxi:#f2b705;--bad:light-dark(#c8371e,#ff7a5c);--ok:light-dark(#2f8f4e,#5fd48a)}
+/* el tema lo decide el dispositivo (prefers-color-scheme), no el visor */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,button{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.1;margin:0}
-button{font-size:16px;font-weight:600;min-height:44px;border:0;border-radius:12px;padding:6px 16px;cursor:pointer;color:inherit;background:var(--deep)}
-button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-main{max-width:1160px;margin:auto;padding:18px 16px 40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px);text-wrap:balance}
+h2{font-size:24px}
+.band{padding:clamp(20px,4vw,44px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+header p{margin:6px 0 0;color:var(--soft);max-width:64ch}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:12px;border:0;background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer;transition:transform .08s,box-shadow .08s,background .15s}
+button:focus-visible{outline:3px solid var(--taxi);outline-offset:2px}
+/* pestañas: subrayado */
+.tabs{gap:4px;border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.tabs button{font:700 21px/1 "Barlow Condensed",Barlow,sans-serif;border-radius:0;padding:10px 14px 12px;border-bottom:4px solid transparent;margin-bottom:-2px;color:var(--soft)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--taxi)}
+/* filtros: fichas redondas */
+.seg button{min-height:38px;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:500;border:1.5px dashed color-mix(in srgb,var(--ink) 40%,transparent);color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--asf);border:1.5px solid var(--asf);color:#fff}
+.seg button[aria-pressed=true]::before{content:"✓ ";font-weight:700}
+/* navegación: pastillas claras */
+.nav{background:var(--card);border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;padding:8px 20px}
+.nav:hover{border-color:var(--ink)}
+/* acciones: botones grandes con relieve */
+.act{font-size:17px;font-weight:700;padding:12px 22px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.act.go{background:var(--taxi);color:#231800}
+.act.dice{display:inline-flex;align-items:center;gap:10px;background:var(--card);color:var(--ink)}
+.act.edit{background:var(--asf);color:#fff}
+.viewer{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage{background:var(--wood);border-radius:18px;position:relative;min-height:340px;aspect-ratio:4/3;max-height:62vh;width:100%;overflow:hidden;
+ background-image:repeating-linear-gradient(0deg,transparent 0 46px,var(--stripe) 46px 48px)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:12px}
+.big{font-size:clamp(40px,7vw,64px)}
+.muted{color:var(--soft)}
+.plist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.plist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent);padding:4px 0}
+.plist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plist .zero{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.filters{display:flex;gap:16px 24px;flex-wrap:wrap;align-items:center;margin:8px 0 16px}
+.filters label{font-weight:600}
+input[type=range]{width:180px;accent-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:2px solid transparent;border-radius:14px;padding:6px 6px 8px;cursor:pointer;text-align:left;font-weight:500;min-height:0}
+.card[aria-current=true]{border-color:var(--ink)}
+.card svg{width:100%;aspect-ratio:1;display:block;background:var(--wood);border-radius:10px}
+.card span{display:block;font-size:14px;margin-top:4px;padding-left:2px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.endmk{cursor:pointer}
+.pal button{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2;text-align:left;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);border-left:6px solid var(--asf)}
+.pal button:hover:not(:disabled){border-color:var(--ink);border-left-color:var(--asf)}
+.pal button small{font-weight:500;color:var(--soft)}
+.pal button:disabled{opacity:.35;cursor:not-allowed}
+.msg{font-weight:600;min-height:1.5em}
+button:disabled{opacity:.35;cursor:not-allowed}
+.mtext{font-size:18px;line-height:1.45;margin:0;min-height:3em}
+.bar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden}.bar i{display:block;height:100%;background:var(--taxi);width:0;transition:width .25s}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.note{font-size:14px;color:var(--soft);margin-top:18px;max-width:80ch}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main>
-<style>
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px}h1{font-size:clamp(28px,6vw,40px);font-weight:700}header p{margin:0}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 3px 6px;scrollbar-width:none}.chips button{flex:none}
-#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:420px;margin-top:10px;padding:4px;border-radius:16px;background:var(--deep)}#tabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:#fff;color:#1d2338}#dif button{min-height:44px;padding:4px 14px}
-</style>
-<header><h1>Taller de montajes</h1><p id="cuantos"></p></header>
-<div id="tabs" role="group" aria-label="Vista"><button data-v="uno">Generar</button><button data-v="todos">Ver todos</button></div>
-<div class="chips" id="cat" role="group" aria-label="Tipo de montaje"></div>
-<div class="chips" id="dif" role="group" aria-label="Dificultad" style="padding-top:2px;padding-bottom:12px"></div>
-<style>
-.g{display:grid;gap:22px}@media(min-width:900px){.g{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
-#ficha{background:var(--card);color:var(--ink);border:12px solid var(--c);border-radius:26px;overflow:hidden;transition:border-color .3s}
-#ficha .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding:12px 16px 0}#ficha h2{font-size:26px}#npz{color:var(--soft);white-space:nowrap}
-#vista{position:relative;height:clamp(270px,44vh,470px)}#vista canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-#aviso{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft)}
-.modo{display:flex;align-items:center;gap:12px;padding:4px 16px 10px;color:var(--soft)}.modo input{flex:1;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(#cfcfdc,#cfcfdc) center/100% 6px no-repeat}.modo input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--c)}.modo input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--c)}
-.pasos{display:flex;align-items:center;gap:8px;padding:0 12px 12px}.pasos button{background:#e4e4ee;color:var(--ink)}.pasos p{flex:1;margin:0;text-align:center;font-weight:700}
-#base{margin:8px 16px 0;padding:8px 12px;border-radius:10px;background:#e4e4ee}
-.lista{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:12px 16px 16px;list-style:none;border-top:1px solid var(--line)}.lista li{display:flex;align-items:center;gap:6px;font-weight:700}
-.lista svg{width:46px;height:36px}.acc{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:12px 0;background:var(--bg);z-index:2}
-#gen{background:var(--go);color:#1d2338;font-size:19px;white-space:nowrap}.acc button{min-height:54px;padding:6px 12px}
-</style>
-<div class="g" id="uno"><section>
-<div id="ficha"><div class="top"><h2 id="nom"></h2><span id="npz"></span></div><div id="base" hidden></div>
-<div id="vista"><canvas id="cv" aria-label="Modelo 3D: arrastra para girarlo, pellizca para acercarlo"></canvas><div id="aviso">Preparando las piezas…</div></div>
-<div class="modo" id="mod"><label for="exp">Montado</label><input id="exp" type="range" min="0" max="100" value="0"><span>Despiece</span></div>
-<div class="pasos"><button id="vers"></button><button id="ant" aria-label="Paso anterior">‹</button><p id="paso" aria-live="polite"></p><button id="sig">Paso a paso ›</button></div>
-<ul class="lista" id="lista"></ul></div>
-<div class="acc"><button id="volver">Anterior</button><button id="gen">Generar montaje</button><button id="guardar">Guardar</button></div>
-</section>
-<style>
-aside h2{font-size:24px;margin-bottom:4px}aside p{margin:0 0 10px}.inv{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
-.inv li{background:var(--card);color:var(--ink);border-radius:14px;padding:8px;display:grid;grid-template-columns:1fr auto;align-items:center}.inv svg{width:62px;height:44px}.inv b{font:700 20px "Baloo 2",sans-serif;text-align:right}
-.inv small{grid-column:1/-1;font-size:13px;line-height:1.25;min-height:2.5em;color:var(--soft)}.inv div{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}.inv button{background:#e4e4ee;width:44px;padding:0;font-size:20px}
-#sobra{width:100%;background:#fff;color:#1d2338;margin-bottom:24px;min-height:50px}#gs{display:flex;flex-wrap:wrap;gap:8px}#gs span{display:flex}#gs button:first-child{border-radius:12px 0 0 12px}#gs button:last-child{border-radius:0 12px 12px 0;padding:0 12px;margin-left:2px}
-</style>
-<aside><h2>Tu caja</h2><p>Si se ha perdido alguna pieza, quítala con − y solo saldrán montajes que puedas hacer.</p>
-<ul class="inv" id="inv"></ul><button id="sobra">Hacer otro con lo que sobra</button>
-<h2>Guardados</h2><div id="gs"></div></aside></div>
-<style>
-#todos .cab{display:flex;align-items:center;gap:14px;margin-bottom:12px}#todos h2{font-size:26px}
-#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}@media(min-width:700px){#gal{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
-#gal button{display:flex;flex-direction:column;padding:0 0 8px;background:var(--card);color:var(--ink);border:6px solid var(--c);border-radius:18px;overflow:hidden;text-align:center;align-items:stretch}
-#gal .mini{aspect-ratio:6/5;display:block}#gal img{display:block;width:100%;height:100%}#gal b{font-size:18px;line-height:1.15;padding:0 6px}#gal small{font:14px "Nunito Sans",sans-serif;color:var(--soft);padding:2px 6px 0}#gal button[aria-current=true]{outline:4px solid var(--go)}
-</style>
-<section id="todos" hidden><div class="cab" id="cab"><button id="atras">‹ Todos</button><h2 id="gnom"></h2></div><div id="gal"></div><p id="nada" hidden>Con estos filtros y las piezas que hay no sale ningún montaje. Prueba con otro tipo o nivel.</p></section>
-</main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="engine.js"></script>
-<script>{
-const $=i=>document.getElementById(i),M=MOTOR,K=M.KINDS,ORD=['red','moon','yel','b3','b2','cube','thin','thick','wheel','L','M','S','nut'];
-const COL={red:'#d9382a',moon:'#5a9ad8',yel:'#f0ab2e',wood:'#dcb588',gris:'#8b8f96',goma:'#29282b'};
-const CATS=[['','Todo tipo','#7b4fa3'],['ruedas','Con ruedas','#d23a2a'],['animales','Animales','#dd9a26'],['aire','Aire','#4b93d4'],['agua','Barcos','#1f8f98'],['figuras','Robots y molinos','#6a9a3a']];
-const DIFS=[['','Cualquier nivel'],['f','Fácil'],['m','Medio'],['d','Difícil']],lev=n=>n<=17?'f':n<=21?'m':'d';
-const TODOS=M.all(),porClave=new Map(TODOS.map(b=>[b.key,b]));
-const tot=()=>Object.fromEntries(ORD.map(k=>[k,K[k].n]));
-let S={key:null,base:null,cat:'',dif:'',inv:tot(),hist:[],sv:[],v:'uno',gr:''};
-// ---- iconos
-const w=COL.wood,ho=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#a5835a"/>`;
-const tor=l=>`<g fill="${COL.gris}"><path d="M20 28h20v3h-5v7h-10v-7h-5z"/>${l?`<path d="M27 ${28-l}h6v${l}h-6z"/><path stroke="#5d6067" d="${[...Array(l/3|0)].map((_,i)=>`M27 ${27-i*3}l6-2`).join('')}"/>`:''}</g>`;
-const IC={red:`<rect x="3" y="14" width="54" height="14" rx="1.5" fill="${COL.red}" stroke="${w}" stroke-width="2"/>`+ho(10,21)+ho(30,21)+ho(50,21),
-moon:`<path d="M3 34a27 27 0 0 1 54 0z" fill="${COL.moon}" stroke="${w}" stroke-width="2"/>`+ho(10,28)+ho(30,28)+ho(50,28)+ho(30,14),
-yel:`<rect x="13" y="14" width="34" height="14" rx="1.5" fill="${COL.yel}" stroke="${w}" stroke-width="2"/>`+ho(20,21)+ho(40,21),
-b3:`<path d="M3 15l5-6h49l-5 6z" fill="#ecd0aa"/><path d="M52 15l5-6v14l-5 6z" fill="#b98f60"/><path d="M3 15h49v14H3z" fill="${w}"/>`+ho(10,22)+ho(27,22)+ho(45,22),
-b2:`<path d="M12 15l5-6h32l-5 6z" fill="#ecd0aa"/><path d="M44 15l5-6v14l-5 6z" fill="#b98f60"/><path d="M12 15h32v14H12z" fill="${w}"/>`+ho(19,22)+ho(37,22),
-cube:`<path d="M20 16l5-6h18l-5 6z" fill="#ecd0aa"/><path d="M38 16l5-6v18l-5 6z" fill="#b98f60"/><path d="M20 16h18v18H20z" fill="${w}"/>`+ho(29,25),
-thin:`<ellipse cx="32" cy="21" rx="9" ry="12" fill="#b98f60"/><ellipse cx="29" cy="21" rx="9" ry="12" fill="${w}"/><ellipse cx="29" cy="21" rx="2.5" ry="3.4" fill="#fff" stroke="#a5835a"/>`,
-thick:`<path d="M24 9h13v24H24z" fill="#b98f60"/><ellipse cx="37" cy="21" rx="9" ry="12" fill="#b98f60"/><ellipse cx="25" cy="21" rx="9" ry="12" fill="${w}"/><ellipse cx="25" cy="21" rx="2.5" ry="3.4" fill="#fff" stroke="#a5835a"/>`,
-wheel:`<circle cx="30" cy="21" r="16" fill="none" stroke="${COL.goma}" stroke-width="6"/><circle cx="30" cy="21" r="11.500" fill="none" stroke="${COL.gris}" stroke-width="3"/>`,L:tor(26),M:tor(17),S:tor(9),nut:tor(0)};
-const ico=k=>`<svg viewBox="0 0 60 42" aria-hidden="true">${IC[k]}</svg>`,nom=(k,n)=>n>1?K[k].pl:K[k].es;
-// ---- 3D
-let T3=null;
-function init3(){
- const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
- const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,100);let gr=new THREE.Group();sc.add(gr);
- sc.add(new THREE.HemisphereLight(0xffffff,0xc9b8a8,2));const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(4,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sc.add(sun);
- const suelo=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.22}));suelo.rotation.x=-Math.PI/2;suelo.receiveShadow=true;sc.add(suelo);
- const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);
- for(let i=0;i<150;i++){x.fillStyle=`rgba(120,70,20,${.03+Math.random()*.07})`;x.fillRect(Math.random()*256,Math.random()*256,40+Math.random()*150,1+Math.random()*2)}
- const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.colorSpace=THREE.SRGBColorSpace;tx.repeat.set(.5,.8);
- const mat=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.65,...o});
- const m={wood:mat('#e3bd90',{map:tx}),red:mat(COL.red),moon:mat(COL.moon),yel:mat(COL.yel),gris:mat('#93979e',{roughness:.45}),goma:mat(COL.goma,{roughness:.9}),osc:mat('#5b3d22',{roughness:1}),bor:mat('#c99c69')};
- const T=M.T,geo={};
- const forma=(k,ins)=>{const s=new THREE.Shape(),h=new THREE.Path();if(k==='moon'){const r=1.31-ins;s.moveTo(-Math.sqrt(r*r-ins*ins),-.31+ins);s.absarc(0,-.31,r,Math.PI-Math.asin(ins/r),Math.asin(ins/r),true);s.closePath()}
-  else if(M.HL[k]){const a=M.HL[k]-ins,b=M.HW[k]-ins;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath()}else s.absarc(0,0,.31-ins,0,Math.PI*2,false);
-  for(const[a,b]of M.HOLES[k]){const p=new THREE.Path();p.absarc(a,b,.14+(ins>.02?ins:0),0,Math.PI*2,true);s.holes.push(p)}return s};
- const placa=(k,th)=>{const g=new THREE.Group(),B=.012,e=new THREE.ExtrudeGeometry(forma(k,B),{depth:th-2*B,bevelSize:B,bevelThickness:B,bevelSegments:2,curveSegments:28});e.translate(0,0,-th/2+B);g.add(new THREE.Mesh(e,m.wood));
-  if(m[k]&&k!=='wood'){const f=new THREE.ShapeGeometry(forma(k,.045),28);for(const s of[1,-1]){const q=new THREE.Mesh(f,m[k]);q.position.z=s*(th/2+.002);if(s<0){q.scale.z=-1;q.material=m[k+'_']||(m[k+'_']=Object.assign(m[k].clone(),{side:THREE.DoubleSide}))}g.add(q)}}return g};
- const taco=k=>{const g=new THREE.Group(),L=M.HL[k],H=M.H,B=.02,s=new THREE.Shape();s.moveTo(-L+B,-H+B);s.lineTo(L-B,-H+B);s.lineTo(L-B,H-B);s.lineTo(-L+B,H-B);s.closePath();
-  const e=new THREE.ExtrudeGeometry(s,{depth:2*H-2*B,bevelSize:B,bevelThickness:B,bevelSegments:2});e.translate(0,0,-H+B);g.add(new THREE.Mesh(e,m.wood));
-  const ci=new THREE.CircleGeometry(.125,24),an=new THREE.RingGeometry(.12,.155,24),ag=(x,y,z,rx,ry)=>{for(const[q,mm,d]of[[ci,m.osc,.002],[an,m.bor,.003]]){const o=new THREE.Mesh(q,mm);o.rotation.set(rx,ry,0);o.position.set(x,y,z);o.translateZ(d);g.add(o)}};
-  for(const[a]of M.HOLES[k]){ag(a,0,H,0,0);ag(a,0,-H,0,Math.PI);ag(a,H,0,-Math.PI/2,0);ag(a,-H,0,Math.PI/2,0)}ag(L,0,0,0,Math.PI/2);ag(-L,0,0,0,-Math.PI/2);return g};
- const torno=(pts,mm,n=40)=>{const e=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),n);e.rotateX(Math.PI/2);return new THREE.Mesh(e,mm)};
- const rueda=()=>{const g=new THREE.Group(),h=T*.96;g.add(torno([[.5,-h],[.58,-h],[.62,-h*.7],[.63,0],[.62,h*.7],[.58,h],[.5,h],[.5,-h]],m.goma,48));g.add(torno([[.33,-h*.9],[.39,-h*.9],[.39,h*.9],[.33,h*.9],[.33,-h*.9]],m.gris,48));g.add(torno([[.475,-h*.9],[.505,-h*.9],[.505,h*.9],[.475,h*.9],[.475,-h*.9]],m.gris,48));g.add(torno([[.38,-.05],[.48,-.05],[.48,.05],[.38,.05],[.38,-.05]],m.goma,48));
-  for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.11,.035,h*1.7),m.gris),a=i*Math.PI/4;b.position.set(.435*Math.cos(a),.435*Math.sin(a),0);b.rotation.z=a;g.add(b)}return g};
- // cabeza hacia -z, rosca hacia +z
- const torn=L=>{const g=new THREE.Group();g.add(torno([[0,-.06],[.37,-.06],[.4,-.04],[.4,-.01],[.38,0],[0,0]],m.gris));const hx=new THREE.CylinderGeometry(.22,.235,.18,6);hx.rotateX(-Math.PI/2);const o=new THREE.Mesh(hx,m.gris);o.position.z=-.15;g.add(o);
-  const ra=new THREE.Mesh(new THREE.BoxGeometry(.38,.05,.02),m.goma);ra.position.z=-.233;g.add(ra);const ag=new THREE.Mesh(new THREE.CircleGeometry(.06,16),m.goma);ag.rotation.y=Math.PI;ag.position.z=-.245;g.add(ag);
-  if(L){const p=[[.12,0]];const n=Math.round((L-.1)/.075);for(let i=0;i<n;i++){const z=.05+i*.075;p.push([.098,z],[.125,z+.03],[.125,z+.045])}p.push([.09,L-.02],[0,L]);g.add(torno(p,m.gris,24))}return g};
- const mk={red:()=>placa('red',T),moon:()=>placa('moon',T),yel:()=>placa('yel',T),thin:()=>placa('thin',T),thick:()=>placa('thick',2*T),b3:()=>taco('b3'),b2:()=>taco('b2'),cube:()=>taco('cube'),wheel:rueda,L:()=>torn(M.LEN.L),M:()=>torn(M.LEN.M),S:()=>torn(M.LEN.S),nut:()=>torn(0)};
- const pieza=k=>{if(!geo[k]){geo[k]=mk[k]();geo[k].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})}return geo[k].clone()};
- const V=a=>new THREE.Vector3(...a),Q=(u,n)=>{const N=V(n),U=V(u);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(U,N.clone().cross(U),N))};
- const eje=d=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),V(d));
- let its=[],pasos=[],b=null,ex=0,exT=0,az=.62,el=.3,zo=1,ce=new THREE.Vector3(),r0=2,r1=3,an=null,raf=0,paso=0;
- const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
- function carga(nb){b=nb;pasos=M.steps(b);gr.clear();its=[];const by={},st=new Map();pasos.forEach((p,i)=>p.parts.forEach(q=>st.set(q,i)));
-  const pon=(k,p,q,off,s,rel)=>{const o=pieza(k);o.quaternion.copy(q);gr.add(o);its.push({o,p:V(p),off:V(off),s,rel:V(rel)})};
-  const sub=(a,c)=>M.add(a,c,-1);
-  b.parts.forEach((p,i)=>{let s=st.has(i)?st.get(i):0,rel=[0,0,0];if(st.has(i)){const sp=pasos[s],anc=sp.bolt.st.find(q=>!sp.parts.includes(q));rel=sub(b.off[i],b.off[anc??b.root])}pon(p.k,p.p,Q(p.u,p.n),b.off[i],s,rel)});
-  pasos.forEach((p,s)=>{const t=p.bolt,anc=b.off[t.st.find(q=>!p.parts.includes(q))??t.st[0]];pon(t.k,t.p,eje(t.d),t.off,s,sub(t.off,anc));
-   if(t.nut)pon('nut',M.add(t.p,t.d,t.end),eje(t.d.map(x=>-x)),t.nutOff,s,sub(t.nutOff,anc))});
-  const caja=e=>{const B=new THREE.Box3();its.forEach(i=>{const p=i.p.clone().addScaledVector(i.off,e);B.expandByPoint(p.clone().addScalar(.55));B.expandByPoint(p.addScalar(-.55))});return B};
-  const A=caja(0),E=caja(1);b.parts.forEach(p=>{if(M.HL[p.k]>1||p.k==='moon')for(const s of[-1.3,1.3])A.expandByPoint(V(M.add(p.p,p.u,s)))});
-  r0=A.getSize(new THREE.Vector3()).length()/2;r1=E.getSize(new THREE.Vector3()).length()/2+.1;caja.c0=A.getCenter(new THREE.Vector3());caja.c1=E.getCenter(new THREE.Vector3());its.c0=caja.c0;its.c1=caja.c1;
-  ex=exT=0;paso=0;zo=1;az=.62;el=.3;suelo.position.y=b.y0;pide()}
- function pide(){if(!raf)raf=requestAnimationFrame(dib)}
- function dib(t){raf=0;if(!b)return;let mas=false;if(Math.abs(exT-ex)>.002){ex+=(exT-ex)*(calm?1:.18);mas=true}else ex=exT;
-  let k=0;if(an){const q=(t-an)/1000;k=q<.5?1:Math.max(0,1-(q-.5)/.9);k=k*k*(3-2*k);if(calm)k=.6;else if(k>0)mas=true;else an=null}
-  for(const i of its){i.o.visible=!paso||i.s<paso;i.o.position.copy(i.p);if(paso){if(i.s===paso-1)i.o.position.addScaledVector(i.rel,k)}else i.o.position.addScaledVector(i.off,ex)}
-  suelo.visible=!paso&&ex<.02;
-  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv._w!==W||cv._h!==H){cv._w=W;cv._h=H;R.setSize(W,H,false)}
-  foto(W,H);if(mas)pide()}
- function foto(W,H){cam.aspect=W/H;cam.updateProjectionMatrix();const f=paso?.25:ex,r=(r0+(r1-r0)*f),d=r/Math.sin(14*Math.PI/180)/Math.min(1,cam.aspect)*.92/zo;ce.copy(its.c0).lerp(its.c1,f);
-  cam.position.set(ce.x+d*Math.sin(az)*Math.cos(el),ce.y+d*Math.sin(el),ce.z+d*Math.cos(az)*Math.cos(el));cam.lookAt(ce);sun.position.set(ce.x+4,ce.y+9,ce.z+6);sun.target.position.copy(ce);sun.target.updateMatrixWorld();R.render(sc,cam)}
- function minis(l){const v=[b,its,pasos,ex,exT,az,el,zo,paso,an,r0,r1,suelo.position.y,suelo.visible,gr];sc.remove(gr);gr=new THREE.Group();sc.add(gr);R.setPixelRatio(1);R.setSize(360,300,false);cv._w=0;
-  const out=l.map(nb=>{carga(nb);for(const i of its)i.o.position.copy(i.p);suelo.visible=true;zo=1.08;foto(360,300);return cv.toDataURL('image/webp',.85)});
-  sc.remove(gr);[b,its,pasos,ex,exT,az,el,zo,paso,an,r0,r1,suelo.position.y,suelo.visible,gr]=v;sc.add(gr);R.setPixelRatio(Math.min(devicePixelRatio,2));pide();return out}
- const pt=new Map();let pin=0;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pin=0});
- cv.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pt.size===2){const[a,c]=[...pt.values()],D=Math.hypot(a[0]-c[0],a[1]-c[1]);if(pin)zo=Math.max(.6,Math.min(3,zo*D/pin));pin=D}else{az-=dx*.01;el=Math.max(-.5,Math.min(1.45,el+dy*.008))}pide()});
- for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pt.delete(e.pointerId);pin=0});
- cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zo=Math.max(.6,Math.min(3,zo*Math.exp(-e.deltaY*.01)));pide()},{passive:false});
- const ro=new ResizeObserver(pide);ro.observe(cv);
- return{minis,carga,exp:v=>{exT=v;pide()},paso:n=>{paso=n;an=n?performance.now():null;pide()},pasos:()=>pasos}}
-// ---- estado
-let paso=0,lista=[];
-const usado=k=>k?porClave.get(k).count:{};
-const queda=(k=S.key)=>{const a=usado(k),c=usado(S.base);return Object.fromEntries(ORD.map(q=>[q,S.inv[q]-(a[q]||0)-(c[q]||0)]))};
-const cabe=(b,d)=>ORD.every(q=>(b.count[q]||0)<=d[q]);
-const filtra=(cat=S.cat,dif=S.dif,d=queda(null))=>TODOS.filter(b=>(!cat||b.cat===cat)&&(!dif||lev(b.n)===dif)&&cabe(b,d));
-const guarda=()=>{try{localStorage.setItem('montajes1',JSON.stringify(S))}catch{}};
-function lee(o){if(!o)return;for(const k of['key','base'])if(porClave.has(o[k]))S[k]=o[k];if(CATS.some(c=>c[0]===o.cat))S.cat=o.cat;if(DIFS.some(c=>c[0]===o.dif))S.dif=o.dif;if(o.inv)for(const k of ORD)if(o.inv[k]>=0)S.inv[k]=Math.min(K[k].n,o.inv[k]|0);
- if(o.v==='todos')S.v='todos';if(TODOS.some(b=>b.name===o.gr))S.gr=o.gr;
- S.sv=(o.sv||[]).filter(k=>porClave.has(k));S.hist=(o.hist||[]).filter(h=>porClave.has(h[0])&&(!h[1]||porClave.has(h[1]))).slice(-30)}
-function pinta(nuevo){
- lista=filtra();const b=S.key&&porClave.get(S.key);
- $('cuantos').textContent=lista.length+(lista.length===1?' montaje posible':' montajes posibles')+(S.base?' con lo que sobra':'');
- $('cat').innerHTML=CATS.map(c=>`<button data-v="${c[0]}" aria-pressed="${S.cat===c[0]}">${c[1]}</button>`).join('');
- $('dif').innerHTML=DIFS.map(c=>`<button data-v="${c[0]}" aria-pressed="${S.dif===c[0]}">${c[1]}</button>`).join('');
- document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===S.v));$('uno').hidden=S.v!=='uno';$('todos').hidden=S.v!=='todos';if(S.v==='todos')galeria();
- $('gen').disabled=!lista.length;$('gen').textContent=lista.length?'Generar montaje':'No sale ninguno así';$('volver').disabled=!S.hist.length;
- $('base').hidden=!S.base;if(S.base)$('base').innerHTML=`Se puede montar a la vez que: <b>${porClave.get(S.base).name}</b>`;
- if(b){$('nom').textContent=b.name;$('npz').textContent=b.n+' piezas, '+{f:'fácil',m:'medio',d:'difícil'}[lev(b.n)];$('ficha').style.setProperty('--c',CATS.find(c=>c[0]===b.cat)[2]);
-  if(nuevo&&T3){T3.carga(M.make(b.id,b.o));paso=0;$('exp').value=0}verPaso()}
- const q=queda();$('inv').innerHTML=ORD.map(k=>`<li>${ico(k)}<b>${S.inv[k]}</b><small>${nom(k,2)}</small><div><button data-k="${k}" data-d="-1" aria-label="Quitar: ${nom(k,1)}" ${S.inv[k]?'':'disabled'}>−</button><span>${q[k]<0?'faltan '+-q[k]:q[k]===1?'sobra 1':'sobran '+q[k]}</span><button data-k="${k}" data-d="1" aria-label="Añadir: ${nom(k,1)}" ${S.inv[k]<K[k].n?'':'disabled'}>+</button></div></li>`).join('');
- const puede=b&&!S.base&&TODOS.some(x=>cabe(x,q));$('sobra').disabled=!puede&&!S.base;$('sobra').textContent=S.base?'Volver a usar toda la caja':puede?'Hacer otro con lo que sobra':'No sobra para otro montaje';
- $('guardar').textContent=S.sv.includes(S.key)?'Quitar':'Guardar';
- $('gs').innerHTML=S.sv.length?S.sv.map(k=>`<span><button data-k="${k}">${porClave.get(k).name}</button><button data-x="${k}" aria-label="Borrar ${porClave.get(k).name}">×</button></span>`).join(''):'<p>Pulsa Guardar en los que más gusten y aparecerán aquí.</p>';
- guarda()}
-function verPaso(){const b=porClave.get(S.key),ps=T3?T3.pasos():[],n=ps.length;let c=b.count;
- $('mod').style.visibility=paso?'hidden':'';$('ant').hidden=!paso;const nv=lista.filter(x=>x.name===b.name).length;$('vers').hidden=!!paso||nv<2;$('vers').textContent=`Ver ${nv} versiones`;$('sig').hidden=!n;
- if(paso){const s=ps[paso-1];c={};const add=k=>c[k]=(c[k]||0)+1;if(paso===1)add(T3.partes()[T3.raiz()].k);s.parts.forEach(i=>add(T3.partes()[i].k));add(s.bolt.k);if(s.bolt.nut)add('nut');
-  $('paso').textContent=`Paso ${paso} de ${n}`;$('sig').textContent=paso<n?'Siguiente ›':'¡Listo!'}else{$('paso').textContent='';$('sig').textContent='Paso a paso ›'}
- $('lista').innerHTML=ORD.filter(k=>c[k]).map(k=>`<li title="${nom(k,c[k])}">${ico(k)}<span>×${c[k]}${({thin:' fino',thick:' grueso',L:' largo',M:' mediano',S:' corto',nut:c[k]>1?' tuercas':' tuerca'})[k]||''}</span></li>`).join('')}
-// ---- catalogo: un modelo por nombre y, dentro, sus versiones
-const fotos=new Map(),cola=new Set();let turno=0,scr=0;
-const ojo=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)cola.add(e.target);else cola.delete(e.target);if(!turno&&cola.size)turno=requestAnimationFrame(revela)},{rootMargin:'300px'});
-function pon(el,src){const i=new Image();i.alt='';i.src=src;el.replaceChildren(i)}
-function revela(){turno=0;if(!T3)return;const l=[...cola].filter(e=>e.isConnected).slice(0,4);cola.forEach(e=>{if(!e.isConnected||l.includes(e))cola.delete(e)});if(!l.length)return;
- const src=T3.minis(l.map(e=>{const b=porClave.get(e.dataset.f);return M.make(b.id,b.o)}));l.forEach((e,i)=>{ojo.unobserve(e);fotos.set(e.dataset.f,src[i]);pon(e,src[i])});if(cola.size)turno=requestAnimationFrame(revela)}
-function galeria(){const gs=new Map();for(const b of lista)gs.has(b.name)?gs.get(b.name).push(b):gs.set(b.name,[b]);if(!gs.has(S.gr))S.gr='';
- $('nada').hidden=lista.length>0;$('cab').hidden=!S.gr;$('gnom').textContent=S.gr;const niv=b=>b.n+' piezas, '+{f:'fácil',m:'medio',d:'difícil'}[lev(b.n)];
- const it=S.gr?gs.get(S.gr).slice().sort((a,b)=>a.n-b.n).map((b,i)=>[b,'Versión '+(i+1),niv(b),0]):[...gs].map(([n,l])=>[l[l.length>>1],n,l.length>1?l.length+' versiones':niv(l[0]),l.length>1]);
- ojo.disconnect();cola.clear();$('gal').innerHTML=it.map(([b,t,p,g])=>`<button ${g?`data-g="${t}"`:`data-k="${b.key}"`} ${S.gr&&b.key===S.key?'aria-current="true"':''} style="--c:${CATS.find(c=>c[0]===b.cat)[2]}"><span class="mini" data-f="${b.key}"></span><b>${t}</b><small>${p}</small></button>`).join('');
- $('gal').querySelectorAll('.mini').forEach(e=>fotos.has(e.dataset.f)?pon(e,fotos.get(e.dataset.f)):ojo.observe(e))}
-function vista(v,g=S.gr){S.v=v;S.gr=g;pinta()}
-$('tabs').onclick=e=>{const v=e.target.dataset.v;if(v)vista(v,v==='todos'&&S.v==='todos'?'':S.gr)};
-$('atras').onclick=()=>{vista('todos','');scrollTo(0,scr)};
-$('vers').onclick=()=>{scr=0;vista('todos',porClave.get(S.key).name);scrollTo(0,0)};
-$('gal').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.g){scr=scrollY;vista('todos',d.g);scrollTo(0,0)}else{S.v='uno';ve(d.k);scrollTo(0,0)}};
-function ve(key,base=S.base,h=true){if(h&&S.key)S.hist=[...S.hist,[S.key,S.base]].slice(-30);S.key=key;S.base=base;pinta(true)}
-function genera(h=true){const rec=new Set([S.key,...S.hist.slice(-12).map(x=>x[0])]);let l=filtra();const f=l.filter(b=>!rec.has(b.key));if(f.length)l=f;if(!l.length)return;
- const ult=S.key&&porClave.get(S.key).name;let ns=[...new Set(l.map(b=>b.name))];if(ns.length>1)ns=ns.filter(n=>n!==ult);const n=ns[Math.random()*ns.length|0];l=l.filter(b=>b.name===n);ve(l[Math.random()*l.length|0].key,S.base,h)}
-const sel=(id,k)=>$(id).addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S[k]=t.dataset.v;pinta();if(S.v==='todos')return;const b=porClave.get(S.key);if(lista.length&&b&&!lista.some(x=>x.key===b.key))genera()});
-sel('cat','cat');sel('dif','dif');
-$('gen').onclick=()=>genera();$('volver').onclick=()=>{const h=S.hist.pop();if(h)ve(h[0],h[1],false)};
-$('guardar').onclick=()=>{S.sv=S.sv.includes(S.key)?S.sv.filter(k=>k!==S.key):[...S.sv,S.key];pinta()};
-$('gs').onclick=e=>{const d=e.target.dataset;if(d.x){S.sv=S.sv.filter(k=>k!==d.x);pinta()}else if(d.k)ve(d.k,null)};
-$('inv').onclick=e=>{const d=e.target.dataset;if(!d.d)return;S.inv[d.k]=Math.max(0,Math.min(K[d.k].n,S.inv[d.k]+ +d.d));pinta();$('inv').querySelector(`[data-k="${d.k}"][data-d="${d.d}"]`)?.focus({preventScroll:true})};
-$('sobra').onclick=()=>{if(S.base){S.base=null;pinta();return}const k=S.key;S.hist.push([k,null]);S.base=k;S.cat=S.dif='';genera(false);$('ficha').scrollIntoView({block:'start',behavior:'smooth'})};
-$('exp').oninput=e=>T3?.exp(e.target.value/100);
-$('sig').onclick=()=>{const n=T3.pasos().length;$('exp').value=0;T3.exp(0);paso=paso<n?paso+1:0;T3.paso(paso);verPaso()};$('ant').onclick=()=>{paso--;T3.paso(paso);verPaso()};
-function arranca(d){if(!d||!d.key){try{d=JSON.parse(localStorage.getItem('montajes1'))}catch{}}lee(d);
- try{T3=init3();$('aviso').hidden=true}catch(e){$('aviso').textContent='Este navegador no puede mostrar el modelo en 3D. Prueba a abrir la página en otro.'}
- if(T3){const c0=T3.carga;let cur;T3.carga=b=>{cur=b;c0(b)};T3.partes=()=>cur.parts;T3.raiz=()=>cur.root}
- if(S.key)pinta(true);else ve('animal|up|yel|b3|cube|red|',null,false)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(arranca):arranca(hot?.data);
+@media(max-width:760px){.viewer{grid-template-columns:minmax(0,1fr)}.stage{aspect-ratio:1/1}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.card span{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.stage svg{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:scale(.97)}}}
+</style></head><body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Todos los circuitos que caben en tu caja</h1>
+<p id="intro">Cargando circuitos… <span id="prog"></span></p>
+<div class="tabs" role="tablist">
+<button id="tabG" aria-pressed="true">Galería de circuitos</button>
+<button id="tabB" aria-pressed="false">Construir el mío</button>
+</div></div></header>
 
-}</script></body></html>
+<main>
+<section id="gal" class="band"><div class="wrap">
+<div class="viewer">
+ <div class="stage" id="stage"></div>
+ <div class="side">
+  <div><div class="big" id="vTitle">—</div><div class="muted" id="vSub"></div></div>
+  <ul class="plist" id="vList"></ul>
+  <div class="row"><button id="prev" class="nav" aria-label="Anterior">← Anterior</button><button id="next" class="nav" aria-label="Siguiente">Siguiente →</button></div>
+  <div class="row"><button id="rnd" class="act dice"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><g fill="var(--bg)"><circle cx="7.5" cy="7.5" r="1.9"/><circle cx="16.5" cy="7.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></g></svg>Circuito al azar</button><button id="rndBack" class="nav" hidden>↩ El de antes</button></div>
+  <div class="row"><button id="toMount" class="act go">Montar circuito</button><button id="toBuild" class="act edit">Editar en el constructor</button></div>
+ </div>
+</div>
+<div class="filters">
+ <div><label>Incluir circuitos que usan…</label><div class="seg" id="fFeat"><button data-v="T" aria-pressed="true">Ramal de las T</button><button data-v="X" aria-pressed="true">Rotonda como cruce</button><button data-v="B" aria-pressed="true">Carretera bajo el puente</button></div></div>
+ <div><label>Rellenar huecos con</label><div class="seg" id="fPref"><button data-v="rec" aria-pressed="true">Rectas primero</button><button data-v="esp" aria-pressed="false">Piezas especiales primero</button></div></div>
+ <div><label>Orden</label><div class="seg" id="fSort"><button data-v="asc" aria-pressed="true">Menos piezas</button><button data-v="desc" aria-pressed="false">Más piezas</button><button data-v="rnd" aria-pressed="false">Al azar</button></div></div>
+ <div><label for="fMax">Máximo de piezas: <b id="fMaxV"></b></label><br><input type="range" id="fMax" min="4" max="21" value="21"></div>
+</div>
+<p class="muted" id="fCount" style="margin:0 0 10px"></p>
+<div class="grid" id="grid"></div>
+<div class="row" style="justify-content:center;margin-top:16px"><button id="more" class="nav">Mostrar más</button></div>
+<p class="note">Cómo se cuentan: dos circuitos son el mismo si uno es el otro girado, dado la vuelta o recorrido al revés, y da igual dónde pongas las rectas cortas dentro de un mismo tramo recto. Las rectas, el taxi, el puente, las T sin usar el ramal y la rotonda usada como recta son intercambiables en los tramos rectos, así que no cuentan como circuitos distintos. Las T con ramal siempre tienen sus tres salidas unidas, sin callejones sin salida.</p>
+</div></section>
+
+<section id="build" class="band" hidden><div class="wrap">
+<div class="viewer">
+ <div class="stage" id="bStage"></div>
+ <div class="side">
+  <div><div class="big" id="bCount">0 piezas</div><div class="msg" id="bMsg">Empieza con cualquier pieza. Cada pieza nueva se engancha al final.</div></div>
+  <div class="pal" id="pal"></div>
+  <div class="row"><button id="undo" class="nav">Deshacer</button><button id="clear" class="nav">Vaciar</button><button id="bMount" class="act go" hidden>Montar paso a paso</button></div>
+ </div>
+</div>
+<p class="note">Las flechas amarillas son los extremos libres: toca una para seguir construyendo desde ahí. Si una pieza acaba justo en otro extremo libre, se enganchan solas. Una recta puede pasar por debajo del puente si lo cruza justo por el centro.</p>
+</div></section>
+<section id="mount" class="band" hidden><div class="wrap">
+<div class="viewer">
+ <div class="stage" id="mStage"></div>
+ <div class="side">
+  <div><div class="muted" id="mStepN"></div><div class="big" id="mName"></div></div>
+  <p class="mtext" id="mText"></p>
+  <div class="bar" aria-hidden="true"><i id="mBar"></i></div>
+  <div class="row"><button id="mPrev" class="nav">← Anterior</button><button id="mNext" class="nav">Siguiente pieza →</button></div>
+  <div class="row"><button id="mExit" class="nav">Volver</button></div>
+  <p class="muted" id="mLeft" style="margin:0;font-size:15px"></p>
+ </div>
+</div>
+<p class="note">La pieza que toca va resaltada en amarillo; las que faltan aparecen en gris claro. También puedes avanzar con las flechas del teclado.</p>
+</div></section>
+</main>
+<script>// ---- geometría común (medios-módulos; recta 2, corta 1, curva radio 1) ----
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+const OPP=d=>(d+2)%4,LEFT=d=>(d+1)%4,RIGHT=d=>(d+3)%4;
+const LENS={S:2,u:2,t:2,h:1};
+const INV={C:7,S:5,h:2,u:1,t:1,T:2,X:1};
+const mv=(p,d,k=1)=>[p[0]+DIRS[d][0]*k,p[1]+DIRS[d][1]*k];
+function lineP(a,b,n){const r=[];for(let i=0;i<=n;i++)r.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);return r}
+function segs(p){
+  if(p._s)return p._s;let s;
+  if(p.t==='C'){const nd=p.turn==='L'?LEFT(p.d):RIGHT(p.d),cx=p.x+DIRS[nd][0],cy=p.y+DIRS[nd][1],a0=Math.atan2(p.y-cy,p.x-cx),k=p.turn==='L'?1:-1,pts=[];
+    for(let i=0;i<=12;i++){const a=a0+k*Math.PI/2*i/12;pts.push([cx+Math.cos(a),cy+Math.sin(a)])}s=[pts]}
+  else if(p.t in LENS){const n=LENS[p.t];s=[lineP([p.x,p.y],mv([p.x,p.y],p.d,n),4*n)]}
+  else if(p.t==='T'){const c=[p.x,p.y];s=[lineP(mv(c,OPP(p.ax)),mv(c,p.ax),8),lineP(c,mv(c,p.bd),4)]}
+  else{const c=[p.x,p.y];s=[lineP(mv(c,2),mv(c,0),8),lineP(mv(c,3),mv(c,1),8)]}
+  Object.defineProperty(p,'_s',{value:s,enumerable:false});return s;
+}
+function ports(p){
+  if(p.t==='C'){const nd=p.turn==='L'?LEFT(p.d):RIGHT(p.d),e=mv(mv([p.x,p.y],p.d),nd);return[[p.x,p.y,OPP(p.d)],[e[0],e[1],nd]]}
+  if(p.t in LENS){const e=mv([p.x,p.y],p.d,LENS[p.t]);return[[p.x,p.y,OPP(p.d)],[e[0],e[1],p.d]]}
+  const c=[p.x,p.y];
+  if(p.t==='T'){const a=mv(c,p.ax),b=mv(c,OPP(p.ax)),r=mv(c,p.bd);return[[a[0],a[1],p.ax],[b[0],b[1],OPP(p.ax)],[r[0],r[1],p.bd]]}
+  return[0,1,2,3].map(k=>{const q=mv(c,k);return[q[0],q[1],k]});
+}
+function center(p){if(p.t==='T'||p.t==='X')return[p.x,p.y];if(p.t==='C')return null;return mv([p.x,p.y],p.d,LENS[p.t]/2)}
+function minDist(A,B){let m=1e9;for(const a of A)for(const p of a)for(const b of B)for(const q of b){const v=(p[0]-q[0])**2+(p[1]-q[1])**2;if(v<m)m=v}return Math.sqrt(m)}
+function linked(a,b){for(const p of ports(a))for(const q of ports(b))if(p[0]===q[0]&&p[1]===q[1]&&q[2]===OPP(p[2]))return true;return false}
+function underBridge(a,b){if(!((a.t==='u'&&b.t==='S')||(a.t==='S'&&b.t==='u')))return false;const c1=center(a),c2=center(b);return c1[0]===c2[0]&&c1[1]===c2[1]&&a.d%2!==b.d%2}
+function hits(P,np,skip){
+  for(let i=0;i<P.length;i++){if(i===skip)continue;const q=P[i];
+    if(linked(q,np)||underBridge(q,np))continue;
+    if(minDist(segs(q),segs(np))<0.999)return true}
+  return false;
+}
+function sideFree(P,i,dir){
+  const c=center(P[i]),st=[];for(let k=0;k<=8;k++){const r=0.55+k*0.06;st.push([c[0]+DIRS[dir][0]*r,c[1]+DIRS[dir][1]*r])}
+  for(let j=0;j<P.length;j++){if(j===i)continue;if(minDist([st],segs(P[j]))<0.99)return false}
+  return true;
+}
+// ---- datos compactos ----
+const AL='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function decode(line){
+  const P=[];let i=0;
+  while(i<line.length){const t=line[i],n=k=>AL.indexOf(line[i+k]);
+    if(t==='L'||t==='R'){P.push({t:'C',turn:t,x:n(1),y:n(2),d:n(3)});i+=4}
+    else if(t==='S'||t==='h'||t==='B'){P.push({t:t==='B'?'u':t,x:n(1),y:n(2),d:n(3),st:t==='B'});i+=4}
+    else if(t==='T'){P.push({t:'T',x:n(1),y:n(2),ax:n(3),bd:n(4),st:true});i+=5}
+    else{P.push({t:'X',x:n(1),y:n(2),st:true});i+=3}
+  }
+  return P;
+}
+// ---- asignar piezas a los huecos de recta ----
+function assign(L,pref){
+  const P=L.map(p=>({...p}));
+  const nT=P.filter(p=>p.t==='T').length,nX=P.filter(p=>p.t==='X').length,nU=P.filter(p=>p.t==='u').length,nh=P.filter(p=>p.t==='h').length;
+  const free=P.map((p,i)=>p.t==='S'?i:-1).filter(i=>i>=0),n=free.length;
+  const specials=['t'];if(!nU)specials.push('u');for(let k=nT;k<2;k++)specials.push('T');if(!nX)specials.push('X');
+  const nPref=specials.length;if(nh===0)specials.push('hh');
+  let k=pref==='esp'?Math.max(Math.min(nPref,n),n-INV.S):Math.max(0,n-INV.S);
+  if(k>specials.length)return null;
+  const want=specials.slice(0,k),need=s=>s==='X'?2:s==='T'?1:0;
+  want.sort((a,b)=>need(b)-need(a));
+  const order=[...free].sort((a,b)=>((a*7)%(n||1))-((b*7)%(n||1)));
+  const taken=new Set();
+  const conv={};
+  for(const s of want){
+    let done=false;
+    for(const i of order){if(taken.has(i))continue;const p=P[i];
+      if(s==='X'){if(!(sideFree(P,i,LEFT(p.d))&&sideFree(P,i,RIGHT(p.d))))continue;const c=center(p);conv[i]={t:'X',x:c[0],y:c[1]}}
+      else if(s==='T'){const sd=sideFree(P,i,LEFT(p.d))?LEFT(p.d):sideFree(P,i,RIGHT(p.d))?RIGHT(p.d):-1;if(sd<0)continue;const c=center(p);conv[i]={t:'T',x:c[0],y:c[1],ax:p.d,bd:sd}}
+      else if(s==='hh')conv[i]={hh:true};
+      else conv[i]={t:s,x:p.x,y:p.y,d:p.d};
+      taken.add(i);done=true;break}
+    if(!done){ // probar otra especial que no necesite hueco lateral
+      const alt=specials.slice(k).find(z=>need(z)===0&&!want.includes(z));if(!alt)return null;
+      const i=order.find(i=>!taken.has(i));if(i===undefined)return null;taken.add(i);
+      const p=P[i];conv[i]=alt==='hh'?{hh:true}:{t:alt,x:p.x,y:p.y,d:p.d};want.push(alt);
+    }
+  }
+  if(n-taken.size>INV.S)return null;
+  const out=[];
+  P.forEach((p,i)=>{const c=conv[i];if(!c){out.push(p);return}
+    if(c.hh){out.push({t:'h',x:p.x,y:p.y,d:p.d});const m=mv([p.x,p.y],p.d);out.push({t:'h',x:m[0],y:m[1],d:p.d})}else out.push(c)});
+  return out;
+}
+function count(P){const c={C:0,S:0,h:0,u:0,t:0,T:0,X:0};for(const p of P)c[p.t]++;return c}
+function overLimit(c){return Object.keys(INV).some(k=>c[k]>INV[k])}
+if(typeof module!=='undefined')module.exports={decode,assign,count,overLimit,segs,ports,hits,sideFree,center,INV,DIRS,AL};
+</script>
+<script>{
+const $=id=>document.getElementById(id);
+const NAMES={C:'Curvas',S:'Rectas',h:'Rectas cortas',u:'Puente',t:'Parada de taxi',T:'Cruces en T',X:'Rotonda'};
+const fy=y=>-y,f=v=>(+v).toFixed(3);
+const pathPts=pts=>'M'+pts.map(q=>f(q[0])+' '+f(fy(q[1]))).join('L');
+const DASH='stroke="#fff" stroke-width=".07" stroke-dasharray=".26 .2"';
+function layers(P,only){
+  let base='',top='',dash='',deco='',br='',joints='';
+  const road=(d,wd=1)=>{base+=`<path d="${d}" stroke="#fff" stroke-width="${wd}"/>`;top+=`<path d="${d}" stroke="var(--asf)" stroke-width="${wd-.12}"/>`};
+  P.forEach((p,i)=>{
+    if(only&&!only(i))return;
+    const S=segs(p);
+    if(p.t==='u'){const d=pathPts(S[0]);br+=`<path d="${d}" stroke="rgba(0,0,0,.28)" stroke-width="1.25"/><path d="${d}" stroke="#fff" stroke-width="1"/><path d="${d}" stroke="var(--asf2)" stroke-width=".88"/><path d="${d}" ${DASH}/>`;
+      const c=center(p),[dx,dy]=DIRS[p.d];for(const k of[-.7,.7])br+=`<path d="M${f(c[0]+dx*k-dy*.44)} ${f(fy(c[1]+dy*k+dx*.44))}L${f(c[0]+dx*k+dy*.44)} ${f(fy(c[1]+dy*k-dx*.44))}" stroke="rgba(255,255,255,.7)" stroke-width=".05"/>`;return}
+    for(const s of S)road(pathPts(s));
+    if(p.t==='T'){dash+=`<path d="${pathPts(S[0])}"/>`;
+      const[dx,dy]=DIRS[p.bd],[ax,ay]=DIRS[p.ax];for(let k=-3;k<=3;k++){const cx=p.x+ax*k*.1+dx*.62,cy=p.y+ay*k*.1+dy*.62;deco+=`<path d="M${f(cx-dx*.13)} ${f(fy(cy-dy*.13))}L${f(cx+dx*.13)} ${f(fy(cy+dy*.13))}" stroke="#fff" stroke-width=".05"/>`}}
+    else if(p.t==='X'){deco+=`<circle cx="${p.x}" cy="${fy(p.y)}" r=".9" fill="var(--asf)"/><circle cx="${p.x}" cy="${fy(p.y)}" r=".58" fill="none" stroke="#fff" stroke-width=".05" stroke-dasharray=".18 .14"/><circle cx="${p.x}" cy="${fy(p.y)}" r=".26" fill="#5f8a4a" stroke="#fff" stroke-width=".05"/>`}
+    else dash+=`<path d="${pathPts(S[0])}"/>`;
+    if(p.t==='t'){const c=center(p);let sd=sideFree(P,i,LEFT(p.d))?LEFT(p.d):sideFree(P,i,RIGHT(p.d))?RIGHT(p.d):-1;
+      if(sd>=0){const[dx,dy]=DIRS[p.d],[nx,ny]=DIRS[sd];const a=[c[0]-dx*.55+nx*.5,c[1]-dy*.55+ny*.5],b=[c[0]+dx*.55+nx*.5,c[1]+dy*.55+ny*.5];
+        base+=`<path d="M${f(a[0])} ${f(fy(a[1]))}L${f(b[0])} ${f(fy(b[1]))}" stroke="#fff" stroke-width=".5"/>`;top+=`<path d="M${f(a[0])} ${f(fy(a[1]))}L${f(b[0])} ${f(fy(b[1]))}" stroke="var(--asf)" stroke-width=".42"/>`;}
+      const o=sd>=0?DIRS[sd]:[0,0],tx=c[0]+o[0]*.62,ty=c[1]+o[1]*.62,hz=p.d%2===0;
+      deco+=`<rect x="${f(tx-(hz?.22:.12))}" y="${f(fy(ty)-(hz?.12:.22))}" width="${hz?.44:.24}" height="${hz?.24:.44}" rx=".06" fill="var(--taxi)" stroke="#222" stroke-width=".03"/>`}
+    for(const q of ports(p)){const[dx,dy]=DIRS[q[2]];joints+=`<path d="M${f(q[0]-dy*.5)} ${f(fy(q[1]+dx*.5))}L${f(q[0]+dy*.5)} ${f(fy(q[1]-dx*.5))}"/>`}
+  });
+  return {base,top,dash,deco,br,joints};
+}
+function render(P,opt={}){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const p of P)for(const s of segs(p))for(const q of s){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  if(!P.length){x0=-3;x1=3;y0=-3;y1=3}
+  const pad=opt.pad??1.6;let w=x1-x0+2*pad,h=y1-y0+2*pad;
+  if(opt.square){const m=Math.max(w,h,7);x0-=(m-w)/2;y1+=(m-h)/2;w=h=m}
+  let marks='',halo='';
+  const st=opt.state;
+  const lay=g=>`${g.base}${g.top}<g ${DASH}>${g.dash}</g>${g.deco}${g.br}${opt.joints===false?'':`<g stroke="rgba(0,0,0,.35)" stroke-width=".03">${g.joints}</g>`}`;
+  const main=layers(P,st?i=>st[i]>0:null),ghost=st?layers(P,i=>st[i]===0):null;
+  if(st)P.forEach((p,i)=>{if(st[i]===2)for(const s of segs(p))halo+=`<path d="${pathPts(s)}" stroke="var(--taxi)" stroke-width="1.45" stroke-linecap="round"/>`});
+  if(opt.ends)opt.ends.forEach((e,k)=>{const[dx,dy]=DIRS[e[2]],x=e[0],y=e[1],act=k===opt.active;
+    marks+=`<g class="endmk" data-k="${k}"><circle cx="${f(x+dx*.5)}" cy="${f(fy(y+dy*.5))}" r=".75" fill="transparent"/><path d="M${f(x-dy*.38)} ${f(fy(y+dx*.38))}L${f(x+dx*.55)} ${f(fy(y+dy*.55))}L${f(x+dy*.38)} ${f(fy(y-dx*.38))}Z" fill="${act?'var(--taxi)':'#fff'}" stroke="var(--ink)" stroke-width="${act?.08:.04}"/></g>`});
+  const vb=`${f(x0-pad)} ${f(-y1-pad)} ${f(w)} ${f(h)}`;
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circuito"><g fill="none" stroke-linecap="butt" stroke-linejoin="round">${ghost?`<g opacity=".18">${lay(ghost)}</g>`:''}${halo}${lay(main)}</g>${marks}</svg>`;
+}
+const LEFT=d=>(d+1)%4,RIGHT=d=>(d+3)%4,OPPD=d=>(d+2)%4;
+// ---------- galería ----------
+let RAW=[],META=[],VIS=[],cur=0,shown=0,pref='rec',sort='asc',maxP=21;const feat={T:true,X:true,B:true};
+const cache=new Map();
+function full(i){const key=i+pref;if(cache.has(key))return cache.get(key);const L=decode(RAW[i]);const a=assign(L,pref)||assign(L,'rec');const r={P:a,c:count(a),n:a.length};if(cache.size>400)cache.clear();cache.set(key,r);return r}
+function metaOf(line){const L=decode(line);const T=L.filter(p=>p.t==='T').length,X=L.some(p=>p.t==='X'),B=L.some(p=>p.t==='u'),nS=L.filter(p=>p.t==='S').length,nh=L.some(p=>p.t==='h');
+  const cap=5+1+(B?0:1)+(2-T)+(X?0:1);return{n:L.length+(!nh&&nS>cap?1:0),T,X,B}}
+let rndKey=[],rHist=[];
+function filter(){
+  VIS=[];for(let i=0;i<META.length;i++){const m=META[i];if(m.n>maxP)continue;if(m.T&&!feat.T)continue;if(m.X&&!feat.X)continue;if(m.B&&!feat.B)continue;VIS.push(i)}
+  if(sort==='rnd')VIS.sort((a,b)=>rndKey[a]-rndKey[b]);else VIS.sort((a,b)=>sort==='asc'?META[a].n-META[b].n:META[b].n-META[a].n);
+  $('fMaxV').textContent=maxP;
+  $('fCount').textContent=VIS.length?`${VIS.length.toLocaleString('es-ES')} circuitos con estos filtros`:'Ningún circuito con estos filtros.';
+  cur=0;shown=0;rHist=[];$('rndBack').hidden=true;$('grid').innerHTML='';more();show();
+}
+function more(){const end=Math.min(VIS.length,shown+48);let h='';
+  for(let k=shown;k<end;k++){const r=full(VIS[k]);const m=META[VIS[k]];
+    const tags=[m.T?'T':'',m.X?'rotonda':'',m.B?'puente':''].filter(Boolean).join(' · ');
+    h+=`<button class="card" data-k="${k}" aria-current="${k===cur}">${render(r.P,{square:true,pad:1.2,joints:false})}<span>${r.n} piezas${tags?' · '+tags:''}</span></button>`}
+  $('grid').insertAdjacentHTML('beforeend',h);shown=end;$('more').hidden=shown>=VIS.length;}
+function plist(c,el){el.innerHTML=Object.keys(NAMES).map(k=>`<li class="${c[k]?'':'zero'}"><span>${NAMES[k]}</span><b>${c[k]} de ${INV[k]}</b></li>`).join('')}
+function describe(m){const s=[];if(m.T)s.push(m.T===2?'usa el ramal de las dos T':'usa el ramal de una T');if(m.X)s.push('la rotonda hace de cruce');if(m.B)s.push('una carretera pasa bajo el puente');return s.join(', ')}
+function show(){
+  if(!VIS.length){$('stage').innerHTML='';$('vTitle').textContent='—';$('vSub').textContent='';$('vList').innerHTML='';return}
+  const i=VIS[cur],r=full(i),m=META[i];
+  $('stage').innerHTML=render(r.P);
+  $('vTitle').textContent=`Circuito ${(cur+1).toLocaleString('es-ES')} de ${VIS.length.toLocaleString('es-ES')}`;
+  const d=describe(m);$('vSub').textContent=`${r.n} piezas${d?' · '+d:''}`;
+  plist(r.c,$('vList'));
+  document.querySelectorAll('.card').forEach(b=>b.setAttribute('aria-current',+b.dataset.k===cur));
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;cur=+b.dataset.k;show();$('stage').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('more').onclick=more;
+// al azar: primero se sortea el número de piezas y luego el circuito, para que también salgan pequeños
+$('rnd').onclick=()=>{
+  if(VIS.length<2)return;
+  const by=new Map();VIS.forEach((i,k)=>{if(k===cur)return;const n=META[i].n;if(!by.has(n))by.set(n,[]);by.get(n).push(k)});
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  rHist.push(cur);cur=pick(pick([...by.values()]));$('rndBack').hidden=false;show();
+  $('stage').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('rndBack').onclick=()=>{if(!rHist.length)return;cur=rHist.pop();$('rndBack').hidden=!rHist.length;show()};
+$('prev').onclick=()=>{if(VIS.length){cur=(cur-1+VIS.length)%VIS.length;show()}};
+$('next').onclick=()=>{if(VIS.length){cur=(cur+1)%VIS.length;show()}};
+document.addEventListener('keydown',e=>{if(!$('mount').hidden){if(e.key==='ArrowRight')$('mNext').click();if(e.key==='ArrowLeft')$('mPrev').click();return}if($('gal').hidden||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)})}
+$('fFeat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;feat[b.dataset.v]=!feat[b.dataset.v];b.setAttribute('aria-pressed',feat[b.dataset.v]);filter()});
+seg('fPref',v=>{pref=v;filter()});
+seg('fSort',v=>{sort=v;if(v==='rnd')rndKey=META.map(()=>Math.random());filter()});
+$('fMax').oninput=e=>{maxP=+e.target.value;filter()};
+function tab(b){$('mount').hidden=true;$('gal').hidden=b;$('build').hidden=!b;$('tabG').setAttribute('aria-pressed',!b);$('tabB').setAttribute('aria-pressed',b);if(b)bDraw()}
+$('tabG').onclick=()=>tab(false);$('tabB').onclick=()=>tab(true);
+// ---------- constructor ----------
+let B=[],hist=[],active=0,msg='';
+const PAL=[['L','Curva a la izquierda','C'],['R','Curva a la derecha','C'],['S','Recta','S'],['h','Recta corta','h'],['u','Puente','u'],['t','Parada de taxi','t'],['Tl','T con ramal a la izquierda','T'],['Tr','T con ramal a la derecha','T'],['Tf','T entrando por el ramal','T'],['X','Rotonda','X']];
+function openEnds(){const m=new Map();B.forEach((p,i)=>ports(p).forEach(q=>{const k=q[0]+','+q[1];if(!m.has(k))m.set(k,[]);m.get(k).push([q,i])}));
+  const r=[];for(const l of m.values())if(l.length===1)r.push([...l[0][0],l[0][1]]);return r}
+function left(k){return INV[k]-count(B)[k]}
+function bDraw(){
+  const ends=openEnds();if(active>=ends.length)active=ends.length?ends.length-1:0;
+  $('bStage').innerHTML=render(B,{ends:B.length?ends:[[0,0,0,-1]],active});
+  $('bCount').textContent=B.length+(B.length===1?' pieza':' piezas');
+  const loose=ends.filter(e=>{const p=B[e[3]];return !(p&&(p.t==='X'||(p.t==='T'&&e[2]===p.bd)))});
+  const m=$('bMsg');
+  if(msg){m.textContent=msg;m.className='msg bad'}
+  else if(B.length>=4&&!loose.length){m.textContent='¡Circuito cerrado! Ya puedes montarlo.';m.className='msg ok'}
+  else{m.textContent=B.length?`${loose.length===1?'Queda 1 extremo':'Quedan '+loose.length+' extremos'} sin unir. La flecha amarilla marca dónde se engancha la siguiente pieza.`:'Empieza con cualquier pieza. Cada pieza nueva se engancha en la flecha amarilla.';m.className='msg'}
+  $('bMount').hidden=!(B.length>=4&&!loose.length&&!msg);
+  $('pal').innerHTML=PAL.map(([t,name,k])=>`<button data-t="${t}" ${left(k)<=0||(B.length&&!ends.length)?'disabled':''}>${name}<small>quedan ${left(k)}</small></button>`).join('');
+}
+$('bStage').addEventListener('click',e=>{const g=e.target.closest('.endmk');if(!g||!B.length)return;active=+g.dataset.k;msg='';bDraw()});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;add(b.dataset.t)});
+function add(tok){
+  msg='';const ends=openEnds();const e=B.length?ends[active]:[0,0,0];if(!e)return;
+  const x=e[0],y=e[1],d=e[2],c=[x+DIRS[d][0],y+DIRS[d][1]];let p,fw;
+  if(tok==='L'||tok==='R')p={t:'C',turn:tok,x,y,d};
+  else if('Shut'.includes(tok))p={t:tok,x,y,d};
+  else if(tok==='Tl'||tok==='Tr')p={t:'T',x:c[0],y:c[1],ax:d,bd:tok==='Tl'?LEFT(d):RIGHT(d)};
+  else if(tok==='Tf')p={t:'T',x:c[0],y:c[1],ax:LEFT(d),bd:OPPD(d)};
+  else p={t:'X',x:c[0],y:c[1]};
+  if(hits(B,p,-1)){msg='Esa pieza no cabe ahí: chocaría con otra.';bDraw();return}
+  hist.push(active);B.push(p);
+  // siguiente extremo activo: el que sigue hacia delante
+  const n=openEnds();const want=p.t==='T'&&tok==='Tf'?LEFT(d):d;
+  let k=n.findIndex(q=>q[3]===B.length-1&&q[2]===want);if(k<0)k=n.findIndex(q=>q[3]===B.length-1);
+  active=k>=0?k:0;bDraw();
+}
+$('undo').onclick=()=>{if(!B.length)return;B.pop();active=hist.pop()||0;msg='';bDraw()};
+$('clear').onclick=()=>{B=[];hist=[];active=0;msg='';bDraw()};
+$('toBuild').onclick=()=>{if(!VIS.length)return;B=full(VIS[cur]).P.map(p=>({...p}));hist=B.map(()=>0);active=0;msg='';tab(true)};
+
+// ---------- montaje paso a paso ----------
+const ONE={C:['la','curva'],S:['la','recta'],h:['la','recta corta'],u:['el','puente'],t:['la','parada de taxi'],T:['el','cruce en T'],X:['la','rotonda']};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let MP=[],MO=[],MS=[],mk=0,mFrom='gal';
+function links(P){const m=new Map();P.forEach((p,i)=>ports(p).forEach((q,j)=>{const k=q[0]+','+q[1];if(!m.has(k))m.set(k,[]);m.get(k).push([i,j])}));
+  const adj=P.map(()=>[]);for(const l of m.values())if(l.length===2){adj[l[0][0]].push({o:l[1][0],j:l[0][1]});adj[l[1][0]].push({o:l[0][0],j:l[1][1]})}return adj}
+function crossesUnder(P,i){const p=P[i];if(p.t!=='S'&&p.t!=='u')return -1;const c=center(p);return P.findIndex((q,k)=>k!==i&&(q.t==='u'||q.t==='S')&&q.t!==p.t&&center(q)[0]===c[0]&&center(q)[1]===c[1]&&q.d%2!==p.d%2)}
+function mountPlan(P){
+  const adj=links(P),n=P.length,done=new Array(n).fill(false),order=[];
+  let s=P.findIndex(p=>p.t==='C');if(s<0)s=0;order.push(s);done[s]=true;
+  while(order.length<n){
+    let pick=-1;
+    for(let k=order.length-1;k>=0&&pick<0;k--){
+      const cands=adj[order[k]].filter(a=>!done[a.o]).map(a=>a.o);
+      // el puente, después de la recta que pasa por debajo
+      const good=cands.filter(c=>!(P[c].t==='u'&&crossesUnder(P,c)>=0&&!done[crossesUnder(P,c)]));
+      pick=good.length?good[0]:-1;
+    }
+    if(pick<0)pick=done.findIndex(d=>!d);
+    order.push(pick);done[pick]=true;
+  }
+  // instrucciones
+  const placed=new Set(),steps=[];
+  order.forEach((i,k)=>{
+    const p=P[i],[art,name]=ONE[p.t];let txt='';const lo=art==='el'?'lo':'la',a_=x=>x==='el'?'al':'a la';
+    const con=adj[i].filter(a=>placed.has(a.o));
+    if(k===0)txt=`Empieza poniendo ${art} ${name} en el suelo, ${art==='el'?'colocado':'colocada'} como en el dibujo.`;
+    else if(!con.length)txt=`Pon${lo} en su sitio, como en el dibujo.`;
+    else{
+      const prev=order[k-1],main=con.find(a=>a.o===prev)||con[0],q=ports(p)[main.j],tr=(q[2]+2)%4,nb=P[main.o],[a2,n2]=ONE[nb.t];
+      txt=main.o===prev?`Engáncha${lo} ${a_(a2)} ${n2} que acabas de poner`:`Vuelve ${a_(a2)} ${n2} que marca el dibujo y engáncha${lo} allí`;
+      if(p.t==='C'){const turn=main.j===0?p.turn:(p.turn==='L'?'R':'L');txt+=`, girando hacia la ${turn==='L'?'izquierda':'derecha'}.`}
+      else if(p.t==='T'){
+        const used=adj[i].length===3;
+        if(main.j===2)txt+=` entrando por el ramal: la T queda atravesada, con salidas a los dos lados.`;
+        else txt+=`, con el ramal hacia la ${p.bd===LEFT(tr)?'izquierda':'derecha'}${used?'':' (el ramal se queda libre)'}.`;
+      }
+      else if(p.t==='X')txt+=adj[i].length===2?'. Aquí la rotonda hace de recta.':'. Sigue de frente a través de la rotonda.';
+      else txt+='.';
+      const u=crossesUnder(P,i);
+      if(u>=0&&placed.has(u))txt+=p.t==='u'?' El puente pasa por encima de la recta que ya está puesta.':' Esta recta pasa por debajo del puente.';
+      if(con.length>=2)txt+=' Con esta pieza se cierra el tramo: une los dos extremos a la vez.';
+    }
+    steps.push({i,txt,name:cap(name)});placed.add(i);
+  });
+  return steps;
+}
+function mShow(){
+  const n=MS.length,doneAll=mk>=n,state=MP.map(()=>0);
+  MS.forEach((s,k)=>{if(k<mk)state[s.i]=1;else if(k===mk)state[s.i]=2});
+  $('mStage').innerHTML=render(MP,{state});
+  $('mBar').style.width=(100*Math.min(mk+1,n)/n)+'%';
+  if(doneAll){$('mStepN').textContent=`${n} de ${n} piezas`;$('mName').textContent='¡Circuito montado!';$('mText').textContent='Ya está todo. ¡A jugar!';$('mLeft').textContent=''}
+  else{const s=MS[mk];$('mStepN').textContent=`Pieza ${mk+1} de ${n}`;$('mName').textContent=s.name;$('mText').textContent=s.txt;
+    const rest=count(MS.slice(mk+1).map(z=>MP[z.i]));const parts=Object.keys(NAMES).filter(k=>rest[k]).map(k=>`${rest[k]} ${(rest[k]===1?ONE[k][1]:NAMES[k].toLowerCase().replace('en t','en T'))}`);
+    $('mLeft').textContent=parts.length?'Después quedan: '+parts.join(', ')+'.':'Es la última pieza.'}
+  $('mPrev').disabled=mk===0;$('mNext').disabled=doneAll;$('mNext').textContent=mk===n-1?'Terminar ✓':'Siguiente pieza →';
+}
+function startMount(P,from){MP=P.map(p=>({...p}));MS=mountPlan(MP);mk=0;mFrom=from;$('gal').hidden=true;$('build').hidden=true;$('mount').hidden=false;mShow();window.scrollTo({top:$('mount').offsetTop-10,behavior:'smooth'})}
+$('mNext').onclick=()=>{if(mk<MS.length){mk++;mShow()}};
+$('mPrev').onclick=()=>{if(mk>0){mk--;mShow()}};
+$('mExit').onclick=()=>{$('mount').hidden=true;if(mFrom==='gal')$('gal').hidden=false;else{$('build').hidden=false;bDraw()}};
+$('toMount').onclick=()=>{if(VIS.length)startMount(full(VIS[cur]).P,'gal')};
+$('bMount').onclick=()=>startMount(B,'build');
+// ---------- carga ----------
+(async()=>{
+  try{
+    const res=await fetch('data.txt');const rd=res.body.getReader();const chunks=[];let got=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('prog').textContent=(got/1e6).toFixed(1)+' MB'}
+    const txt=new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+    RAW=txt.split('\n').filter(Boolean);META=RAW.map(metaOf);rndKey=META.map(()=>Math.random());
+    const nT=META.filter(m=>m.T).length,nS=META.filter(m=>!m.T&&!m.X&&!m.B).length;
+    $('intro').textContent=`Con tus 21 piezas se pueden montar ${RAW.length.toLocaleString('es-ES')} circuitos distintos. ${nS} son un solo recorrido sin cruces; el resto usan el ramal de las T, la rotonda como cruce o pasan bajo el puente. Toca uno para verlo en grande.`;
+    filter();
+  }catch(err){$('intro').textContent='No se pudieron cargar los circuitos. Recarga la página.'}
+})();
+bDraw();
+}
+</script></body></html>
